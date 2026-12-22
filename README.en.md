@@ -266,6 +266,18 @@ The vendor gives away tokens; we write a plugin to catch them. **The core proble
 
 Stop when the quota runs out. Seriously. If something breaks, check the troubleshooting guide; if that fails, open an issue (the AI will fix it).
 
+## 🌊 Wheel-Making Manifesto
+
+It's 2026. AI can write code, call APIs, build plugins.
+
+So what did we do? — **built a wheel** (the plugin) with AI, just to **freeload another AI vendor's free tokens**.
+
+The AI wave rolls on, and someone's always out there making wheels.
+
+But the wheel-maker says: *"This isn't a wheel — it's a wrench that tightens all the scattered bolts at once."*
+
+— someone who had AI write 2000 lines of code just to avoid spending money
+
 ## License
 
 MIT
