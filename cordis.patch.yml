@@ -1,0 +1,5 @@
+- insert:
+    - id: teleai-image
+      name: 'dsh-teleai-multimodal'
+      inject: [tools, credentials]
+      config: {}

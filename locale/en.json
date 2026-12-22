@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "TeleAI multimodal",
+    "description": "Calls China Telecom Xing models through the Tianyi AI open platform with 11 tools: image generation (Xing-Image2.0), video generation (Xing-Video2.0), reference-based video generation (Xing-Video2.0-Reference, keeps characters consistent from reference assets), dual-mode speech synthesis (realtime/offline batch 5000 chars, 40+ voices), Xing-Audio4.0 next-gen synthesis (dialect voices, emotion, background audio), short speech recognition, Xing-Audio4.0 streaming ASR (smart polish/dialect translation, 15h free), Xing-Audio4.0-ASR long audio (speaker separation, public URL), TeleOCR document parsing (PDF/image to Markdown), TeleOCR-KIE structured field extraction, and voice-clone synthesis. Results are saved under teleai-images/, teleai-videos/, and teleai-audio/ in the working directory.",
+    "detail": "docs/DETAIL.md"
+  }
+}
