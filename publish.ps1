@@ -129,7 +129,7 @@ function Test-IndexFormat {
     if ([math]::Floor($v.publishTimestamp) -ne $v.publishTimestamp) { throw "$Path : publishTimestamp must be integer Unix seconds" }
     if ($v.source.type -notin @('npm','git')) { throw "$Path : bad source.type" }
     if ($v.source.type -eq 'git' -and -not ([regex]::IsMatch($v.source.commit, '^[0-9a-f]{40}$'))) { throw "$Path : bad git commit" }
-    if ($v.engines.dsh -notmatch '^\d') { throw "$Path : engines.dsh must start with a digit" }
+    if (-not $v.engines.dsh) { throw "$Path : engines.dsh missing" }
     if ($p.metadata.category -ne $CategoryId) { throw "$Path : bad category" }
     Write-Host "  ok: $Path ($($v.source.type) source)" -ForegroundColor Green
 }

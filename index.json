@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "title": {
+    "en": "TeleAI multimodal tools",
+    "zh": "天翼AI多模态工具"
+  },
+  "description": {
+    "en": "Calls China Telecom Xing models through the Tianyi AI open platform with 11 tools: image generation, video generation, reference-based video generation, dual-mode speech synthesis, Xing-Audio4.0 next-gen synthesis (dialect voices, emotion, background audio), short speech recognition, Xing-Audio4.0 streaming ASR (smart polish, dialect translation, 15h free), Xing-Audio4.0-ASR long audio (speaker separation), TeleOCR document parsing, TeleOCR-KIE structured extraction, and voice-clone synthesis. Results are saved under teleai-images/, teleai-videos/, and teleai-audio/.",
+    "zh": "通过天翼AI开放平台调用中国电信星辰大模型，共 11 个工具：图像生成、视频生成、参考生视频、语音合成双模式、新一代语音合成 Xing-Audio4.0（方言/情感/背景音）、短语音识别、新一代流式语音识别（智能润色/方言翻译，15 小时免费）、长音频识别（话者分离）、TeleOCR 文档解析、TeleOCR-KIE 关键信息抽取、声音复刻合成。生成结果保存到工作目录的 teleai-images/、teleai-videos/、teleai-audio/ 子目录。"
+  },
+  "metadata": {
+    "categories": {
+      "multimodal": {
+        "title": {
+          "en": "Multimodal generation",
+          "zh": "多模态生成"
+        }
+      }
+    },
+    "labels": {
+      "teleai": {
+        "title": {
+          "en": "Tianyi AI",
+          "zh": "天翼AI"
+        }
+      }
+    },
+    "sortKeys": {
+      "published": {
+        "title": {
+          "en": "Published",
+          "zh": "发布时间"
+        },
+        "order": "desc"
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-teleai-multimodal",
+      "title": {
+        "en": "TeleAI multimodal",
+        "zh": "天翼AI多模态"
+      },
+      "description": {
+        "en": "Calls China Telecom Xing models through the Tianyi AI open platform with 11 tools: image generation, video generation, reference-based video generation, dual-mode speech synthesis, Xing-Audio4.0 next-gen synthesis (dialect voices, emotion, background audio), speech recognition, streaming ASR (smart polish, dialect translation), long audio ASR (speaker separation), TeleOCR document parsing, TeleOCR-KIE structured extraction, and voice-clone synthesis. Results are saved under teleai-images/, teleai-videos/, and teleai-audio/.",
+        "zh": "通过天翼AI开放平台调用中国电信星辰大模型，共 11 个工具：图像生成、视频生成、参考生视频、语音合成双模式、新一代语音合成（方言/情感/背景音）、短语音识别、流式语音识别（智能润色/方言翻译）、长音频识别（话者分离）、TeleOCR 文档解析、TeleOCR-KIE 关键信息抽取、声音复刻合成。生成结果保存到工作目录的 teleai-images/、teleai-videos/、teleai-audio/ 子目录。"
+      },
+      "icon": "https://raw.githubusercontent.com/likepythontoo/dsh-teleai-multimodal/12fc0987ab83b01234fff615a2aba8759041366a/icon.svg",
+      "author": "xiaohu",
+      "homepage": "https://github.com/likepythontoo/dsh-teleai-multimodal",
+      "repository": {
+        "url": "https://github.com/likepythontoo/dsh-teleai-multimodal"
+      },
+      "metadata": {
+        "category": "multimodal",
+        "keywords": [
+          "teleai",
+          "xingchen",
+          "image",
+          "video",
+          "tts",
+          "asr",
+          "ocr",
+          "multimodal"
+        ],
+        "labels": [
+          "teleai"
+        ],
+        "sortKeys": {
+          "published": 1797933749
+        }
+      },
+      "versions": [
+        {
+          "version": "1.3.0",
+          "publishTimestamp": 1797933749,
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/likepythontoo/dsh-teleai-multimodal.git",
+            "commit": "12fc0987ab83b01234fff615a2aba8759041366a"
+          }
+        }
+      ]
+    }
+  ]
+}
