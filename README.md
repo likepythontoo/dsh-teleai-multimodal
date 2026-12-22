@@ -1,5 +1,10 @@
 # dsh-teleai-multimodal 🎁
 
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.3.0-brightgreen)](package.json)
+[![Tools](https://img.shields.io/badge/tools-11-bold)](#工具一览)
+[![AI Generated](https://img.shields.io/badge/100%25-AI%20Generated-yellow)](#起因-)
+
 [English](README.en.md) | 中文
 
 > **一切由 AI 生成，与本人无关。** 这个插件是 DeepSeek Harness（DSH）的 Web Coding 模式写的——你跟 AI 聊天，它就把插件写出来了。没有手写一行代码，作者本人只负责"想白嫖"这件事。

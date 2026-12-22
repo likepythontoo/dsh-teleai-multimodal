@@ -1,0 +1,48 @@
+name: Bug 报告
+about: 插件工具报错或行为异常
+title: ''
+labels: [bug]
+assignees: ''
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先翻翻 [排错指南](https://github.com/likepythontoo/dsh-teleai-multimodal/blob/main/README.md#排错指南-️)——大部分错误有现成解法。
+
+  - type: input
+    id: tool
+    attributes:
+      label: 工具名
+      description: 哪个工具出的问题（如 teleai_speech_synthesize_stream）
+    validations:
+      required: true
+
+  - type: textarea
+    id: error
+    attributes:
+      label: 报错原文
+      description: 服务端返回的 code + message，或 DSH 的错误文本（完整贴出来）
+      placeholder: |
+        Error: teleai Audio4.0 连接提前关闭（code=1002）
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: 控制台开通状态
+      description: 对应算法是否已开通？产品名是什么？
+      placeholder: |
+        Xing-Audio4.0-ASR-Streaming：未开通
+        实时超自然语音合成（超多方言）：已开通
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: 调用上下文
+      description: 你在做什么（参数、文本长度、音频格式等）
+    validations:
+      required: false

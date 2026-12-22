@@ -4,6 +4,8 @@
 
 让智能体通过天翼AI开放平台调用中国电信星辰大模型的多模态生成能力，并把结果保存到磁盘：
 
+![预览](preview.svg)
+
 - **`teleai_generate_image`** — Xing-Image2.0 图像生成（算法编码 8005400015）
 - **`teleai_generate_video`** — Xing-Video2.0 视频生成（算法编码 8005400045）
 - **`teleai_generate_video_reference`** — Xing-Video2.0-Reference 参考生视频（算法编码 8005400063）：给参考图/视频/音频 + 提示词，人物/物体各维度一致性高

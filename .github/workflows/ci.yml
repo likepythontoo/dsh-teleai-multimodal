@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax check
+        run: node --check index.js
+
+      - name: Locale JSON valid
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('locale/zh.json','utf8')); JSON.parse(require('fs').readFileSync('locale/en.json','utf8')); console.log('locale OK')"
+
+      - name: Market index valid
+        run: |
+          node -e "
+            const idx = JSON.parse(require('fs').readFileSync('index.json','utf8'));
+            const assert = (c,m) => { if(!c) throw new Error(m) };
+            assert(idx.format === 1, 'format');
+            assert(idx.plugins.length === 1, 'one plugin');
+            const p = idx.plugins[0];
+            assert(p.name === 'dsh-teleai-multimodal', 'name');
+            assert(p.title.en && p.title.zh, 'title');
+            assert(p.versions.length === 1, 'one version');
+            const v = p.versions[0];
+            assert(/^\d+\.\d+\.\d+$/.test(v.version), 'semver');
+            assert(v.engines.dsh, 'engines');
+            assert(v.source.type === 'git', 'git source');
+            assert(/^[0-9a-f]{40}$/.test(v.source.commit), 'commit');
+            console.log('index.json OK');
+          "
+
+      - name: DETAIL.md references preview
+        run: |
+          if ! grep -q 'preview.svg' docs/DETAIL.md; then
+            echo "DETAIL.md missing preview.svg reference"
+            exit 1
+          fi
+          echo "preview reference OK"
