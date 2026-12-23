@@ -18,10 +18,12 @@ cd D:\DSH\teleai-image-plugin
 ## GitHub Packages（自动）
 
 `release` 发布时，`.github/workflows/publish-package.yml` 自动把包以**作用域名**
-`@likepythontoo/dsh-teleai-multimodal` 发布到 GitHub Packages（复用 Actions 的
-`GITHUB_TOKEN`，无需额外配置）。作用域名是 GitHub Packages 的硬性要求
-（必须 `@owner/name`），与 DSH 市场用的插件名 `dsh-teleai-multimodal` 不同——
-两者是同一份代码的两个发布渠道。
+`@likepythontoo/dsh-teleai-multimodal` 发布到 GitHub Packages。它用仓库 secret
+`TELEAI_PKG_TOKEN`（fine-grained PAT，权限 Packages: read and write，范围限本仓库）
+认证——**不要**用 GITHUB_TOKEN，它受仓库 workflow 权限设置限制，实测会被 registry
+以 403 拒绝。
+secret 创建方式：Settings → Secrets and variables → Actions → New repository secret，
+值是 PAT；加密必须用仓库公钥（X25519/libsodium `crypto_box_seal`，见 GitHub 文档）。
 
 想在 Packages 标签页手动验证：`npm install @likepythontoo/dsh-teleai-multimodal --registry https://npm.pkg.github.com`
 
