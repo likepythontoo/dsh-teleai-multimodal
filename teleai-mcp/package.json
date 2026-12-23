@@ -1,0 +1,15 @@
+{
+  "name": "@likepythontoo/teleai-mcp",
+  "version": "1.4.0",
+  "description": "China Telecom Xing multimodal MCP server (image/video/TTS/ASR/OCR, 11 tools) — zero-dependency stdio MCP server for Claude Code, Cursor, WorkBuddy and any MCP host",
+  "license": "MIT",
+  "author": "xiaohu",
+  "type": "module",
+  "bin": {
+    "teleai-mcp": "server.js"
+  },
+  "files": ["server.js", "index.js", "icon.svg", "README.md"],
+  "engines": {
+    "node": ">=18"
+  }
+}

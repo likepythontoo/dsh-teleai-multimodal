@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "teleai-multimodal": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["server.js"],
+      "runtime": { "type": "node", "version": ">=18.0.0" },
+      "env": {
+        "TELEAI_API_KEY": "${TELEAI_API_KEY}",
+        "TELEAI_APP_ID": "${TELEAI_APP_ID}",
+        "TELEAI_BASE_URL": "${TELEAI_BASE_URL}"
+      },
+      "timeout": 600000
+    }
+  }
+}

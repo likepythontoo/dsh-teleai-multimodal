@@ -1,0 +1,25 @@
+{
+  "name": "天翼AI多模态",
+  "name_zh": "天翼AI多模态",
+  "name_en": "TeleAI Multimodal",
+  "description": "单据秒变表格、会议录音秒变纪要、配图配视频一站式：中国电信星辰多模态能力，含 OCR 文档解析、关键信息抽取、语音识别（话者分离）、语音合成（含方言）、图像与视频生成。",
+  "description_zh": "单据秒变表格、会议录音秒变纪要、配图配视频一站式：中国电信星辰多模态能力，含 OCR 文档解析、关键信息抽取、语音识别（话者分离）、语音合成（含方言）、图像与视频生成。",
+  "description_en": "Turn invoices into spreadsheets, meeting recordings into notes, and generate images and videos in one place: China Telecom Xing multimodal capabilities including OCR document parsing, structured field extraction, speech recognition with speaker separation, TTS with dialect voices, image and video generation.",
+  "source": "teleai-multimodal",
+  "type": "mcp",
+  "auth_mode": "token",
+  "version": "1.4.0",
+  "examples_zh": [
+    "把这张发票扫描件抽成表格，只要金额、开票日期和税号",
+    "把昨天的会议录音转成纪要，区分每个人说的话",
+    "给这份方案文档配一张科技感的插图",
+    "用粤语把这段产品介绍合成配音音频"
+  ],
+  "examples_en": [
+    "Extract this scanned invoice into a table with amount, date and tax ID only",
+    "Transcribe yesterday's meeting recording into notes, separating speakers",
+    "Generate a tech-style illustration for this proposal document",
+    "Synthesize this product intro as Cantonese voiceover audio"
+  ],
+  "minWorkbuddyVersion": "4.23.0"
+}

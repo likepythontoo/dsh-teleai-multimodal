@@ -233,14 +233,35 @@ xing4.1-preview（默认）、xing4.0-29b-a4b、xing4.0-29b-intent、xing-vl2.0�
 
 ### 发布渠道
 
-本插件通过三个渠道分发，**发新版时全部自动同步**：
+本插件通过四个渠道分发：
 
 | 渠道 | 内容 | 更新方式 |
 |---|---|---|
 | [DSH 插件市场](https://github.com/likepythontoo/dsh-teleai-multimodal)（官方 Discover） | git source 索引进自本仓库 `index.json` | 发版后市场缓存过期即见新版（10 分钟） |
 | dshmarket（第三方可视化市场） | 用户目录指向 `main` 分支的 `index.json` | 同上，刷新页面即见新版 |
-| [GitHub Releases](https://github.com/likepythontoo/dsh-teleai-multimodal/releases) | 各版本说明（CHANGELOG） | 打 tag + 建 Release |
+| [GitHub Releases](https://github.com/likepythontoo/dsh-teleai-multimodal/releases) | 各版本说明（CHANGELOG）+ 独立 MCP server 包 `teleai-mcp-standalone.zip` | 打 tag + 建 Release |
 | [GitHub Packages](https://github.com/users/likepythontoo/packages?repo_name=dsh-teleai-multimodal) | npm 包 `@likepythontoo/dsh-teleai-multimodal` | Release 发布时 Actions 自动发布 |
+
+### 🧩 独立 MCP server（不限 DSH）
+
+核心逻辑同时以**零依赖 MCP stdio server** 形式分发（[`teleai-mcp/`](./teleai-mcp)）——
+Claude Code、Cursor、WorkBuddy（企业开发者）等任何 MCP 宿主都能直接用：
+
+```json
+{
+  "mcpServers": {
+    "teleai-multimodal": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/path/to/teleai-mcp/server.js"],
+      "env": { "TELEAI_API_KEY": "你的天翼AI API Key" }
+    }
+  }
+}
+```
+
+下载 [`teleai-mcp-standalone.zip`](https://github.com/likepythontoo/dsh-teleai-multimodal/releases) 解压即用，
+仅需 Node ≥18。详见 [`teleai-mcp/README.md`](./teleai-mcp/README.md)。
 
 ## dry-run 模式 🧪
 
