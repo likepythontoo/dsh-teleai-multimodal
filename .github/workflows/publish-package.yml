@@ -1,0 +1,41 @@
+name: Publish to GitHub Packages
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: https://npm.pkg.github.com
+
+      - name: Stage package with scoped name
+        run: |
+          mkdir stage
+          cp index.js cordis.patch.yml icon.svg stage/
+          cp -r locale docs stage/
+          node -e "
+            const fs = require('fs');
+            const p = require('./package.json');
+            p.name = '@likepythontoo/dsh-teleai-multimodal';
+            p.version = process.env.TAG.replace(/^v/, '');
+            fs.writeFileSync('stage/package.json', JSON.stringify(p, null, 2) + '\n');
+          "
+
+      - name: npm publish to GitHub Packages
+        run: npm publish
+        working-directory: stage

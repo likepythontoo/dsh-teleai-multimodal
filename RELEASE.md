@@ -15,6 +15,16 @@ cd D:\DSH\teleai-image-plugin
 4. 取 HEAD commit，生成 git 渠道索引 `index.json`（锁定 commit）
 5. 推送两份索引
 
+## GitHub Packages（自动）
+
+`release` 发布时，`.github/workflows/publish-package.yml` 自动把包以**作用域名**
+`@likepythontoo/dsh-teleai-multimodal` 发布到 GitHub Packages（复用 Actions 的
+`GITHUB_TOKEN`，无需额外配置）。作用域名是 GitHub Packages 的硬性要求
+（必须 `@owner/name`），与 DSH 市场用的插件名 `dsh-teleai-multimodal` 不同——
+两者是同一份代码的两个发布渠道。
+
+想在 Packages 标签页手动验证：`npm install @likepythontoo/dsh-teleai-multimodal --registry https://npm.pkg.github.com`
+
 ## 发版纪律
 
 - **改功能必须 bump `package.json` 的 version**（两渠道版本号一致，semver 精确版本）
