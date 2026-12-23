@@ -41,6 +41,9 @@ jobs:
             fs.writeFileSync('stage/package.json', JSON.stringify(p, null, 2) + '\n');
           "
 
+      - name: npm whoami diagnostic
+        run: npm whoami --registry https://npm.pkg.github.com || true
+
       - name: npm publish to GitHub Packages
         run: npm publish
         working-directory: stage
