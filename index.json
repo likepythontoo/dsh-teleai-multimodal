@@ -81,7 +81,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/likepythontoo/dsh-teleai-multimodal.git",
-            "commit": "12fc0987ab83b01234fff615a2aba8759041366a"
+            "commit": "031bc086e2bf06c601715b0bc175e2e9eaf2b32e"
           },
           "commit": "031bc086e2bf06c601715b0bc175e2e9eaf2b32e"
         }
