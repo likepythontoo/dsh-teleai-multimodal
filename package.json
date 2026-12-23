@@ -1,6 +1,6 @@
 {
   "name": "dsh-teleai-multimodal",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "module",
   "description": "Tianyi AI multimodal tools (image/video/speech TTS/ASR/OCR) for DeepSeek Harness",
   "license": "MIT",

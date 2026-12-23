@@ -528,6 +528,45 @@ async function callTeleaiOcr(cfg, body, signal, apiKey) {
   }
 }
 
+/** 错误分类：在原始错误信息前加类别前缀，帮用户快速判断该怎么处理。 */
+function classifyError(rawMsg) {
+  const msg = String(rawMsg)
+  if (/appId|apiKey|未配置|凭据|MISSING_CREDENTIAL/i.test(msg)) return `[配置缺失] ${msg}：请在插件配置或环境变量中设置 appId / apiKey`
+  if (/403|无访问权限|额度|quota|insufficient|余额/i.test(msg)) return `[额度不足] ${msg}：请在控制台开通对应算法或购买资源包`
+  if (/超时|timeout|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|ECONNRESET/i.test(msg)) return `[网络超时] ${msg}：请检查网络连接，或增大 maxPollMs`
+  if (/1002|10001|协议|protocol|Unexpected|非 JSON|返回空/i.test(msg)) return `[协议异常] ${msg}：算法可能未开通或产品与算法编码未对齐，请查看排错指南`
+  return msg
+}
+
+/** dry-run：校验参数后返回 mock 结果，不调用真实 API、不消耗额度。 */
+function dryRunValidate(toolName, args, requiredFields) {
+  const missing = requiredFields.filter((f) => {
+    const v = args[f]
+    return v === undefined || v === null || (typeof v === 'string' && v.trim() === '')
+  })
+  if (missing.length > 0) {
+    throw new Error(`[dry-run] ${toolName} 参数缺失：${missing.join(', ')}`)
+  }
+  // Mock results matching each tool's output schema required fields
+  const mockResults = {
+    teleai_generate_image: { images: [], seqId: 'dry-run' },
+    teleai_generate_video: { path: '', url: '', taskId: 'dry-run' },
+    teleai_generate_video_reference: { path: '', url: '', taskId: 'dry-run' },
+    teleai_speech_synthesize: { path: '', chars: 0, mode: 'dry-run' },
+    teleai_speech_synthesize_stream: { path: '', chars: 0, voice: args.voice ?? 'dry-run' },
+    teleai_speech_recognize: { text: '', sentences: [] },
+    teleai_speech_recognize_stream: { text: '', refinedText: '', smartText: '' },
+    teleai_speech_recognize_audio40: { text: '', requestId: 'dry-run' },
+    teleai_ocr_document: { markdown: '', pages: 0 },
+    teleai_ocr_kie: { fields: {} },
+    teleai_voice_clone: { path: '', chars: 0, speakerId: args.speakerId ?? '' },
+  }
+  const result = mockResults[toolName] ?? { dryRun: true }
+  result.dryRun = true
+  result.message = `dry-run：参数校验通过，不调用真实 API`
+  return result
+}
+
 export function apply(ctx, config) {
   const cfg = {
     baseUrl: str(config.baseUrl, DEFAULT_BASE).replace(/\/+$/, ''),
@@ -553,6 +592,7 @@ export function apply(ctx, config) {
     speechPitch: num(config.speechPitch, 1),
     speechOutputDir: str(config.speechOutputDir, ''),
     speechOfflineEnabled: bool(config.speechOfflineEnabled, true),
+    dryRun: bool(config.dryRun, false),
     pollIntervalMs: Math.max(1000, num(config.pollIntervalMs, 3000)),
     maxPollMs: Math.max(10000, num(config.maxPollMs, 300000))
   }
@@ -603,7 +643,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['images', 'seqId'],
         properties: {
           images: {
@@ -642,6 +682,8 @@ export function apply(ctx, config) {
       rawInput: { prompt: args.prompt, quality: args.quality ?? 'normal', resolutionRatio: args.resolutionRatio ?? [1, 1] }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_generate_image', args, ["prompt"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const prompt = str(args.prompt, '')
       if (!prompt) throw new Error('prompt must be a non-empty string')
@@ -688,6 +730,7 @@ export function apply(ctx, config) {
         if (i < images.length - 1 && exec.signal?.aborted) throw new Error('teleai 图片下载被取消')
       }
       return { images: saved, width, height, seqId }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -748,7 +791,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['path', 'url', 'taskId'],
         properties: {
           path: { type: 'string', description: 'Absolute path of the saved video file.' },
@@ -784,6 +827,8 @@ export function apply(ctx, config) {
       }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_generate_video', args, ["prompt"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const prompt = str(args.prompt, '')
       if (!prompt) throw new Error('prompt must be a non-empty string')
@@ -836,6 +881,7 @@ export function apply(ctx, config) {
         height: usage.output_height,
         fps: usage.fps
       }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -893,7 +939,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['path', 'chars', 'mode'],
         properties: {
           path: { type: 'string', description: 'Absolute path of the saved audio file.' },
@@ -918,6 +964,8 @@ export function apply(ctx, config) {
       rawInput: { text: args.text, voice: args.voice ?? 'default', format: args.format ?? 'mp3' }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_speech_synthesize', args, ["text"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const text = str(args.text, '')
       if (!text) throw new Error('text must be a non-empty string')
@@ -988,6 +1036,7 @@ export function apply(ctx, config) {
       const out = Buffer.concat(buffers)
       await writeFile(file, out)
       return { path: file, chars: text.length, durationMs: totalMs, format, mode }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -1026,7 +1075,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['text'],
         properties: {
           text: { type: 'string', description: 'Full transcribed text.' },
@@ -1057,6 +1106,8 @@ export function apply(ctx, config) {
       rawInput: { audioPath: args.audioPath, enablePunc: args.enablePunc !== false }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_speech_recognize', args, ["audioPath"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const audioPath = str(args.audioPath, '')
       if (!audioPath) throw new Error('audioPath must be a non-empty string')
@@ -1091,6 +1142,7 @@ export function apply(ctx, config) {
       const full = sentences.map((s) => s.text).join('')
       if (!full) throw new Error(`teleai 语音识别未返回文本：code=${data.code} message=${data.message ?? ''}`)
       return { text: full, sentences }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -1124,7 +1176,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['markdown', 'pages'],
         properties: {
           markdown: { type: 'string', description: 'Full document text as Markdown.' },
@@ -1144,6 +1196,8 @@ export function apply(ctx, config) {
       rawInput: { source: args.fileUrl ? 'url' : 'local', neededPages: args.neededPages }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_ocr_document', args, [])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const fileUrl = str(args.fileUrl, '')
       const filePath = str(args.filePath, '')
@@ -1172,6 +1226,7 @@ export function apply(ctx, config) {
       const markdown = words.map((w) => w.markdown ?? '').join('\n\n')
       if (!markdown) throw new Error('teleai OCR 返回成功但没有解析内容（words_result 为空）')
       return { markdown, pages: words.length, requestId }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -1242,7 +1297,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['path', 'url', 'taskId'],
         properties: {
           path: { type: 'string', description: 'Absolute path of the saved video file.' },
@@ -1277,6 +1332,8 @@ export function apply(ctx, config) {
       }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_generate_video_reference', args, ["prompt"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const prompt = str(args.prompt, '')
       if (!prompt) throw new Error('prompt must be a non-empty string')
@@ -1316,6 +1373,7 @@ export function apply(ctx, config) {
       const buf = await downloadSigned(url, exec.signal, apiKey)
       await writeFile(file, buf)
       return { path: file, url, taskId, duration: output.duration ?? parameters.duration, width: output.width, height: output.height }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -1353,7 +1411,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['fields'],
         properties: {
           fields: {
@@ -1375,6 +1433,8 @@ export function apply(ctx, config) {
       rawInput: { source: args.fileUrl ? 'url' : 'local', fields: Object.keys(args.schema?.properties ?? {}) }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_ocr_kie', args, ["schema"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const schema = args.schema && typeof args.schema === 'object' ? args.schema : null
       if (!schema || schema.type !== 'object' || !schema.properties || Object.keys(schema.properties).length === 0) {
@@ -1402,6 +1462,7 @@ export function apply(ctx, config) {
       const data = await callTeleaiKie(cfg, body, exec.signal, apiKey)
       const fields = parseKieFields(data)
       return { fields, raw: JSON.stringify(data).slice(0, 4000) }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -1469,7 +1530,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['path', 'chars'],
         properties: {
           path: { type: 'string', description: 'Absolute path of the saved audio file.' },
@@ -1494,6 +1555,8 @@ export function apply(ctx, config) {
       rawInput: { text: args.text, voice: args.voice ?? 'default', emotion: args.emotion ?? 'none' }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_speech_synthesize_stream', args, ["text"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const text = str(args.text, '')
       if (!text) throw new Error('text must be a non-empty string')
@@ -1533,6 +1596,7 @@ export function apply(ctx, config) {
       const file = join(dir, `${id}.${format === 'pcm' ? 'pcm' : 'mp3'}`)
       await writeFile(file, Buffer.concat(buffers))
       return { path: file, chars: totalChars, durationMs: totalMs, format, voice }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -1572,7 +1636,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['path', 'chars'],
         properties: {
           path: { type: 'string', description: 'Absolute path of the saved audio file.' },
@@ -1597,6 +1661,8 @@ export function apply(ctx, config) {
       rawInput: { text: args.text, speakerId: args.speakerId }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_voice_clone', args, ["text","speakerId"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const text = str(args.text, '')
       if (!text) throw new Error('text must be a non-empty string')
@@ -1626,6 +1692,7 @@ export function apply(ctx, config) {
       const file = join(dir, `${id}.pcm`)
       await writeFile(file, Buffer.concat(buffers))
       return { path: file, chars: text.length, durationMs: totalMs, format: 'pcm', speakerId }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -1669,7 +1736,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['text'],
         properties: {
           text: { type: 'string', description: 'Full recognized text.' },
@@ -1689,6 +1756,8 @@ export function apply(ctx, config) {
       rawInput: { source: 'local', smartLevel: args.smartLevel ?? 1 }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_speech_recognize_stream', args, ["audioPath"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const audioPath = str(args.audioPath, '')
       if (!audioPath) throw new Error('audioPath must be a non-empty string')
@@ -1720,6 +1789,7 @@ export function apply(ctx, config) {
       const { text, refinedText, smartText } = await callTeleaiAsr40Stream(cfg, config, chunks, exec.signal, apiKey)
       if (!text) throw new Error('teleai 流式 ASR 未返回识别文本')
       return { text, refinedText: refinedText ?? '', smartText: smartText ?? '' }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 
@@ -1763,7 +1833,7 @@ export function apply(ctx, config) {
     output: {
       schema: {
         type: 'object',
-        additionalProperties: false,
+        additionalProperties: true,
         required: ['text', 'requestId'],
         properties: {
           text: { type: 'string', description: 'Full recognized text.' },
@@ -1783,6 +1853,8 @@ export function apply(ctx, config) {
       rawInput: { source: 'url', smartLevel: args.smartLevel ?? 1 }
     }),
     execute: async (args, exec) => {
+      if (cfg.dryRun) return dryRunValidate('teleai_speech_recognize_audio40', args, ["fileUrl"])
+      try {
       const apiKey = await resolveApiKey(ctx, cfg)
       const fileUrl = str(args.fileUrl, '')
       if (!fileUrl) throw new Error('fileUrl 必须为公网可访问的音频地址（该接口不支持本地文件）')
@@ -1801,6 +1873,7 @@ export function apply(ctx, config) {
       const text = extractAsrText(result)
       if (!text) throw new Error('teleai Audio4.0-ASR 返回成功但没有识别文本（响应结构可能变化，见 value.raw）')
       return { text, requestId, raw: JSON.stringify(result).slice(0, 4000) }
+      } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
 

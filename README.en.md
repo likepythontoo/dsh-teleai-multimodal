@@ -204,6 +204,32 @@ Add to your profile's `cordis.patch.yml`:
         appId: <your AppID from console › Applications & API Keys>
 ```
 
+## dry-run Mode 🧪
+
+No real API calls, no quota consumed — verify installation, parameter validation, and basic call chain.
+
+Add `dryRun: true` to the plugin config:
+
+```yaml
+- insert:
+    - id: teleai-image
+      name: 'dsh-teleai-multimodal'
+      inject: [tools, credentials]
+      config:
+        appId: <your AppID>
+        dryRun: true   # ← add this
+```
+
+Then call any tool:
+
+```
+User: Draw a test image
+→ teleai_generate_image(prompt="test")
+→ Returns a mock result, costs nothing
+```
+
+**Use case**: run dry-run after install to confirm the plugin works, then remove `dryRun` for real calls.
+
 ## Configuration ⚙️
 
 | Field | Env fallback | Default | Meaning |
@@ -213,6 +239,7 @@ Add to your profile's `cordis.patch.yml`:
 | `appId` | `TELEAI_APP_ID` | — | App ID; **required for synthesis** (missing → 10301) |
 | `baseUrl` | — | `https://api-maas.teleai.com.cn` | Gateway |
 | `speechOfflineEnabled` | — | `true` | Auto-switch long text to offline batch |
+| `dryRun` | — | `false` | Dry-run mode: no real API calls, no quota consumed |
 | `outputDir` / `videoOutputDir` / `speechOutputDir` | — | `<workdir>/teleai-*` | Save directories |
 | `pollIntervalMs` / `maxPollMs` | — | `3000` / `300000` | Poll interval / deadline |
 

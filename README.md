@@ -31,6 +31,28 @@
 | 📚 **长文本麻烦** | 实时 TTS 单次 500 字，7 万字要手动切 140 段拼接 | >500 字自动切非实时批量（5000 字/段） |
 | 📥 **结果难拿** | 生成结果是临时签名链接，过期作废 | 自动下载保存到工作目录的 `teleai-images/`、`teleai-videos/`、`teleai-audio/` |
 
+## 能力矩阵 ✅⚙️❌
+
+哪些能用、哪些要开通、哪些还没验证——一目了然：
+
+| 工具 | 状态 | 需开通算法 | 免费额度 | 已知限制 |
+|---|---|---|---|---|
+| `teleai_generate_image` 🎨 | ✅ 已实测通过 | — | — | 单次 1~4 张 |
+| `teleai_generate_video` 🎬 | ✅ 已实测通过 | — | — | 5~15 秒，需公网 URL |
+| `teleai_generate_video_reference` 🎭 | ❌ 未验证 | 8005400063 | — | 控制台未开通，403 |
+| `teleai_speech_synthesize` 🗣️ | ✅ 已实测通过 | — | 7 万字 | 单次 ≤500（实时）/ ≤5000（非实时） |
+| `teleai_speech_synthesize_stream` 🎵 | ❌ 未验证 | 8005200078 | 可领 3 万字 | 1002 协议错，产品映射待确认 |
+| `teleai_speech_recognize` 🎤 | ✅ 已实测通过 | — | — | ≤1 分钟音频 |
+| `teleai_speech_recognize_stream` ⚡ | ✅ 已实测通过 | 8005200076 | 15 小时 | 本地 PCM/WAV，16kHz |
+| `teleai_speech_recognize_audio40` 📻 | ⚙️ 仅调通接口 | 8005200075 | 15 小时 | 公网 URL 异步，未端到端实测 |
+| `teleai_ocr_document` 📑 | ✅ 已实测通过 | — | — | ≤10MB |
+| `teleai_ocr_kie` 🧾 | ✅ 已实测通过 | 8000400029 | — | V1.0 仅 string 字段 |
+| `teleai_voice_clone` 🪞 | ❌ 未验证 | 8000200007 | — | 需先注册音色 |
+
+**状态说明**：✅ = 实测通过（真实 API 调用成功）/ ⚙️ = 接口调通但未端到端验证 / ❌ = 代码就绪但算法未开通或协议未对齐。
+
+**需要单独开通的算法**：参考生视频（8005400063）、方言合成（8005200078）、声音复刻（8000200007）——在控制台对应产品页点开开关即可，开通后无需改代码。
+
 ## 模型分类 🗂️
 
 对齐官方文档中心的分类，插件按类组织：
@@ -209,6 +231,32 @@ xing4.1-preview（默认）、xing4.0-29b-a4b、xing4.0-29b-intent、xing-vl2.0�
         appId: <你的 AppID，控制台「应用及API Key」页获取>
 ```
 
+## dry-run 模式 🧪
+
+不调用真实 API、不消耗额度——验证插件安装、参数校验和基本调用链。
+
+在插件 config 里加 `dryRun: true`：
+
+```yaml
+- insert:
+    - id: teleai-image
+      name: 'dsh-teleai-multimodal'
+      inject: [tools, credentials]
+      config:
+        appId: <你的 AppID>
+        dryRun: true   # ← 加这一行
+```
+
+然后随便调个工具：
+
+```
+用户：画一张测试图
+→ teleai_generate_image(prompt="测试")
+→ 返回 mock 结果，不花一分钱
+```
+
+**用途**：装完插件先跑 dry-run 确认能调通，再去掉 `dryRun` 走真实调用。
+
 ## 配置 ⚙️
 
 | 字段 | 环境变量回退 | 默认值 | 说明 |
@@ -218,6 +266,7 @@ xing4.1-preview（默认）、xing4.0-29b-a4b、xing4.0-29b-intent、xing-vl2.0�
 | `appId` | `TELEAI_APP_ID` | — | 应用 ID；**语音合成必需**（缺了报 10301） |
 | `baseUrl` | — | `https://api-maas.teleai.com.cn` | 网关地址 |
 | `speechOfflineEnabled` | — | `true` | 长文本自动切非实时批量 |
+| `dryRun` | — | `false` | dry-run 模式：不调真实 API、不消耗额度，验证安装和参数 |
 | `outputDir` / `videoOutputDir` / `speechOutputDir` | — | `<工作目录>/teleai-*` | 结果保存目录 |
 | `pollIntervalMs` / `maxPollMs` | — | `3000` / `300000` | 轮询间隔 / 上限 |
 

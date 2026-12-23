@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] — 2026-12-23
+
+### Added
+- **dry-run 模式**：`dryRun: true` 时不调真实 API、不消耗额度，返回 mock 结果——验证安装和参数校验。
+- **错误分类**：`[配置缺失]` / `[额度不足]` / `[网络超时]` / `[协议异常]` 四类前缀，帮用户快速判断该怎么处理。
+- **README 能力矩阵**：11 个能力标"已实测通过 / 仅调通接口 / 未验证"。
+
+### Fixed
+- `callTeleaiSpeech` 加 `X-APP-ID` 请求头（语音合成必需）。
+- `callTeleaiSpeechOffline` 的 `status` 改 String 比较（服务端返回字符串 `"10000"`）。
+- 流式 ASR 去重改为全文去重（按去标点内容比较，不只看相邻段）。
+- 流式 ASR 断连时返回已收集的部分文本（而非丢弃）。
+- `extractAsrText` 收紧正则（去掉过于宽泛的 `content`）。
+
+### Changed
+- 4 个轮询循环加指数退避（前 10 次基础间隔，之后翻倍封顶 30 秒）。
+- 11 个 output schema 加 `additionalProperties: true`（dry-run 返回额外字段）。
+
 ## [1.3.0] — 2026-12-22
 
 ### Added
