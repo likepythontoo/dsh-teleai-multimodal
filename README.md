@@ -239,7 +239,7 @@ xing4.1-preview（默认）、xing4.0-29b-a4b、xing4.0-29b-intent、xing-vl2.0�
 |---|---|---|
 | [DSH 插件市场](https://github.com/likepythontoo/dsh-teleai-multimodal)（官方 Discover） | git source 索引进自本仓库 `index.json` | 发版后市场缓存过期即见新版（10 分钟） |
 | dshmarket（第三方可视化市场） | 用户目录指向 `main` 分支的 `index.json` | 同上，刷新页面即见新版 |
-| [GitHub Releases](https://github.com/likepythontoo/dsh-teleai-multimodal/releases) | 各版本说明（CHANGELOG）+ 独立 MCP server 包 `teleai-mcp-standalone.zip` | 打 tag + 建 Release |
+| [GitHub Releases](https://github.com/likepythontoo/dsh-teleai-multimodal/releases) | 各版本说明（CHANGELOG）+ 独立 MCP server 包 | 打 tag + 建 Release；zip 资产存于仓库 `releases/`，见下方 raw 链接 |
 | [GitHub Packages](https://github.com/users/likepythontoo/packages?repo_name=dsh-teleai-multimodal) | npm 包 `@likepythontoo/dsh-teleai-multimodal` | Release 发布时 Actions 自动发布 |
 
 ### 🧩 独立 MCP server（不限 DSH）
