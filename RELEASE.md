@@ -33,6 +33,8 @@ secret 创建方式：Settings → Secrets and variables → Actions → New rep
 - 两个市场索引由脚本生成，**不要手改**——手改会在下次发版被覆盖
 - npm 包公开不可撤回；源码中不得出现密钥、appId、绝对本机路径
 - 若 git remote 未配置，先在 `publish.ps1` 顶部配置区填 `$RepoGitUrl` 与 `$IndexHost`
+- **核心 `index.js` 有三份副本**（根目录 / `teleai-mcp/` / `workbuddy-connector/`）——
+  改核心后同步三处，跑 `node scripts/sync-check.mjs` 验证（CI 已自动挂此检查）
 
 ## 日常开发（不发版）
 

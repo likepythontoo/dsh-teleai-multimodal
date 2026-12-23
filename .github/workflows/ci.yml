@@ -19,6 +19,9 @@ jobs:
       - name: Syntax check
         run: node --check index.js
 
+      - name: Core copies in sync
+        run: node scripts/sync-check.mjs
+
       - name: Locale JSON valid
         run: |
           node -e "JSON.parse(require('fs').readFileSync('locale/zh.json','utf8')); JSON.parse(require('fs').readFileSync('locale/en.json','utf8')); console.log('locale OK')"

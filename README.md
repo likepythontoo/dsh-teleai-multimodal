@@ -263,6 +263,9 @@ Claude Code、Cursor、WorkBuddy（企业开发者）等任何 MCP 宿主都能�
 下载 [`teleai-mcp-standalone.zip`](https://github.com/likepythontoo/dsh-teleai-multimodal/releases) 解压即用，
 仅需 Node ≥18。详见 [`teleai-mcp/README.md`](./teleai-mcp/README.md)。
 
+> 核心 `index.js` 有三份副本（根目录 / `teleai-mcp/` / `workbuddy-connector/`），改核心后同步三处；
+> `node scripts/sync-check.mjs` 校验（CI 已自动挂）。
+
 ## dry-run 模式 🧪
 
 不调用真实 API、不消耗额度——验证插件安装、参数校验和基本调用链。
