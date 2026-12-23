@@ -189,7 +189,7 @@ All field-tested — match your symptom:
 
 ### Option 1: DSH plugin market (recommended)
 
-Open **Plugins → Discover** in DSH, search "天翼AI" or "teleai", click install. The index comes from this repo's `index.json` (git source, pinned commit).
+Open **Plugins → Discover** in DSH, search "天翼AI" or "teleai", click install. The index comes from this repo's `index.json` (git source, pinned commit). It also appears in [dshmarket](https://github.com/likepythontoo/dsh-teleai-multimodal)'s Discover tab once its catalog is added (market settings → Plugin catalogs → add the index URL).
 
 ### Option 2: Manual install
 
@@ -203,6 +203,17 @@ Add to your profile's `cordis.patch.yml`:
       config:
         appId: <your AppID from console › Applications & API Keys>
 ```
+
+### Distribution channels
+
+This plugin is distributed through four channels, **all auto-synced on every release**:
+
+| Channel | Contents | How it updates |
+|---|---|---|
+| [DSH plugin market](https://github.com/likepythontoo/dsh-teleai-multimodal) (official Discover) | git-source index from this repo's `index.json` | Market cache expires after release (~10 min) |
+| dshmarket (third-party visual market) | User catalog pointing at `main`'s `index.json` | Same — refresh the page |
+| [GitHub Releases](https://github.com/likepythontoo/dsh-teleai-multimodal/releases) | Per-version notes (CHANGELOG) | Tag + release |
+| [GitHub Packages](https://github.com/users/likepythontoo/packages?repo_name=dsh-teleai-multimodal) | npm package `@likepythontoo/dsh-teleai-multimodal` | Auto-published by Actions on release |
 
 ## dry-run Mode 🧪
 
@@ -274,10 +285,11 @@ User: Draw a test image
 
 | Version | Contents |
 |---|---|
-| 1.0.0 | Initial 5 tools: image, video, dual-mode TTS, short ASR, OCR |
-| 1.1.0 | TTS dual-mode: long text auto-switches to offline batch |
-| 1.2.0 | Reference video, dialect synthesis, KIE, voice clone (+4 tools) |
+| 1.4.0 | Dry-run mode, error classification (missing config / quota exhausted / network timeout / protocol error), capability matrix, exponential backoff, 5 bug fixes |
 | 1.3.0 | Streaming/long audio ASR (11 tools), all protocols field-verified |
+| 1.2.0 | Reference video, dialect synthesis, KIE, voice clone (+4 tools) |
+| 1.1.0 | TTS dual-mode: long text auto-switches to offline batch |
+| 1.0.0 | Initial 5 tools: image, video, dual-mode TTS, short ASR, OCR |
 
 ## ⚠️ Disclaimer & IP notice
 

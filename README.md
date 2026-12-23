@@ -1,7 +1,7 @@
 # dsh-teleai-multimodal 🎁
 
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.3.0-brightgreen)](package.json)
+[![Version](https://img.shields.io/badge/version-1.4.0-brightgreen)](package.json)
 [![Tools](https://img.shields.io/badge/tools-11-bold)](#工具一览)
 [![AI Generated](https://img.shields.io/badge/100%25-AI%20Generated-yellow)](#起因-)
 
@@ -231,6 +231,17 @@ xing4.1-preview（默认）、xing4.0-29b-a4b、xing4.0-29b-intent、xing-vl2.0�
         appId: <你的 AppID，控制台「应用及API Key」页获取>
 ```
 
+### 发布渠道
+
+本插件通过三个渠道分发，**发新版时全部自动同步**：
+
+| 渠道 | 内容 | 更新方式 |
+|---|---|---|
+| [DSH 插件市场](https://github.com/likepythontoo/dsh-teleai-multimodal)（官方 Discover） | git source 索引进自本仓库 `index.json` | 发版后市场缓存过期即见新版（10 分钟） |
+| dshmarket（第三方可视化市场） | 用户目录指向 `main` 分支的 `index.json` | 同上，刷新页面即见新版 |
+| [GitHub Releases](https://github.com/likepythontoo/dsh-teleai-multimodal/releases) | 各版本说明（CHANGELOG） | 打 tag + 建 Release |
+| [GitHub Packages](https://github.com/users/likepythontoo/packages?repo_name=dsh-teleai-multimodal) | npm 包 `@likepythontoo/dsh-teleai-multimodal` | Release 发布时 Actions 自动发布 |
+
 ## dry-run 模式 🧪
 
 不调用真实 API、不消耗额度——验证插件安装、参数校验和基本调用链。
@@ -301,10 +312,11 @@ xing4.1-preview（默认）、xing4.0-29b-a4b、xing4.0-29b-intent、xing-vl2.0�
 
 | 版本 | 内容 |
 |---|---|
-| 1.0.0 | 初始 5 工具：图像、视频、双模式 TTS、短识别、OCR |
-| 1.1.0 | TTS 双模式：长文本自动切非实时批量 |
-| 1.2.0 | 参考生视频、方言合成、KIE、声音复刻（+4 工具） |
+| 1.4.0 | dry-run 模式、错误分类（配置缺失/额度不足/网络超时/协议异常）、README 能力矩阵、指数退避、5 个 bug 修复 |
 | 1.3.0 | 流式/长音频识别（11 工具），协议全部实测对齐 |
+| 1.2.0 | 参考生视频、方言合成、KIE、声音复刻（+4 工具） |
+| 1.1.0 | TTS 双模式：长文本自动切非实时批量 |
+| 1.0.0 | 初始 5 工具：图像、视频、双模式 TTS、短识别、OCR |
 
 ## ⚠️ 免责与侵权声明
 
