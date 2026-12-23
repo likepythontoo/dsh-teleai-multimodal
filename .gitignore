@@ -1,23 +1,4 @@
-# Dependencies
-node_modules/
-
-# Generated results (downloaded by the plugin at runtime)
-teleai-images/
-teleai-videos/
-teleai-audio/
-
-# Logs
-*.log
-npm-debug.log*
-
-# OS / editor
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
-
-# Local env / credentials
-.env
-.env.local
-.credentials.yaml
+workbuddy-connector/.smoke-output/
+workbuddy-connector/.test-output/
+workbuddy-connector/.smoke-output/**
+*.zip
