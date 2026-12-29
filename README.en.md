@@ -36,7 +36,7 @@ Organized by the official doc center's taxonomy:
 |---|---|---|
 | `teleai_generate_image` 🎨 | Text-to-image, 1–4 per call, 7 ratios, digital-human first frame | 8005400015 |
 | `teleai_generate_video` 🎬 | Text-to-video / first-frame / first-last-frame, 5–15s | 8005400045 |
-| `teleai_generate_video_reference` 🎭 | Reference assets + prompt; characters stay consistent (*enable first) | 8005400063 |
+| `teleai_generate_video_reference` 🎭 | Reference assets (URL / data URI / local path → auto base64) + prompt; characters stay consistent | 8005400063 |
 
 ### 🎙️ Speech recognition & synthesis
 
