@@ -73,6 +73,19 @@
       },
       "versions": [
         {
+          "version": "1.4.1",
+          "publishTimestamp": 1798562319,
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/likepythontoo/dsh-teleai-multimodal.git",
+            "commit": "5990925410a0ca3565dc9d6569fb81224e8479a1"
+          },
+          "commit": "5990925410a0ca3565dc9d6569fb81224e8479a1"
+        },
+        {
           "version": "1.4.0",
           "publishTimestamp": 1797933749,
           "engines": {
