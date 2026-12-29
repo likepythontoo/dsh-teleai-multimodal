@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **参考素材归一化**（`teleai_generate_video_reference` 与 `teleai_generate_video` 的
   首尾帧）：`data:` URI 自动剥前缀、本地文件路径自动读文件转 base64（http(s) URL 原样
   透传）。之前本地路径会被 API 当 base64 解码失败（`参考image base64 解码失败`）
+- **返回值无损 JSON 化**：图像/视频/参考视频三个工具的返回值剔除 undefined 键
+  （width/height/duration 在 API 未返回时会是 undefined，DSH 的无损检查不认
+  `{a:1, b:undefined}` 结构，会报 `value is not lossless JSON`）
 - 实测：本地角色设定图 → 参考生视频 5s/720P 完整跑通
 
 ## [1.4.0] — 2026-12-23

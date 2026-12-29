@@ -1,12 +1,14 @@
-// 更新市场索引：追加 1.4.1 版本条目（commit 锁定）
+// 更新市场索引：替换版本条目（commit 锁定为当前 HEAD）
 import { readFileSync, writeFileSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 
 const idx = JSON.parse(readFileSync('index.json', 'utf8'))
-const head = '5990925410a0ca3565dc9d6569fb81224e8479a1'
+const head = execSync('git rev-parse HEAD').toString().trim()
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version
 const stamp = Math.floor(Date.now() / 1000)
 
 idx.plugins[0].versions = [{
-  version: '1.4.1',
+  version,
   publishTimestamp: stamp,
   engines: { dsh: '^0.3.0-rc.4' },
   source: { type: 'git', url: 'https://github.com/likepythontoo/dsh-teleai-multimodal.git', commit: head },
@@ -14,4 +16,4 @@ idx.plugins[0].versions = [{
 }]
 
 writeFileSync('index.json', JSON.stringify(idx, null, 2) + '\n', 'utf8')
-console.log('index.json updated: versions =', idx.plugins[0].versions.map((v) => v.version).join(', '))
+console.log(`index.json updated: version=${version} commit=${head.slice(0, 8)}`)
