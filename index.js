@@ -99,6 +99,26 @@ function extensionFromPath(p, fallback) {
   return fallback
 }
 
+/**
+ * 归一化参考素材值为 API 可接受的 media.url：
+ * - http(s) URL → 原样（公网可达地址）
+ * - data URI（data:image/...;base64,XXX）→ 剥掉前缀，返回纯 base64
+ * - 本地文件路径 → 读文件转 base64（参考生视频接口实测只收纯 base64 或公网 URL）
+ * - 其他字符串 → 原样透传（当作纯 base64）
+ */
+async function toMediaPayload(v) {
+  const s = str(v, '')
+  if (!s) return ''
+  if (s.startsWith('http://') || s.startsWith('https://')) return s
+  const m = /^data:[^,]*,(.+)$/s.exec(s)
+  if (m) return m[1]
+  try {
+    const buf = await readFile(s)
+    if (buf.length > 0) return buf.toString('base64')
+  } catch { /* 不是本地文件，当作 base64 透传 */ }
+  return s
+}
+
 /** 图像：提交异步文生图任务并轮询回查，直至成功或失败。 */
 async function callTeleaiImage(cfg, body, signal, apiKey) {
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }
@@ -840,21 +860,21 @@ export function apply(ctx, config) {
       if (duration < 5 || duration > 15) throw new Error('duration 仅支持 5~15 秒')
       const watermark = bool(args.watermark, cfg.videoWatermark)
       const audio = bool(args.audio, cfg.videoAudio)
-      const seed = args.seed === undefined ? -1 : Math.trunc(num(args.seed, -1))
 
       const input = { prompt }
       const media = []
-      if (str(args.firstFrameUrl, '')) media.push({ type: 'first_frame', url: str(args.firstFrameUrl, '') })
-      if (str(args.lastFrameUrl, '')) media.push({ type: 'last_frame', url: str(args.lastFrameUrl, '') })
+      if (str(args.firstFrameUrl, '')) media.push({ type: 'first_frame', url: await toMediaPayload(args.firstFrameUrl) })
+      if (str(args.lastFrameUrl, '')) media.push({ type: 'last_frame', url: await toMediaPayload(args.lastFrameUrl) })
       if (media.length > 0) input.media = media
 
       const parameters = {
         resolution,
         duration,
         watermark,
-        audio,
-        seed
+        audio
       }
+      // seed：API 要求 ≥0，未传时省略（不要发 -1，会被拒）
+      if (args.seed !== undefined) parameters.seed = Math.trunc(num(args.seed, -1))
       if (!args.firstFrameUrl && !args.lastFrameUrl) parameters.ratio = ratio
 
       const body = { model: VIDEO_MODEL, input, parameters }
@@ -1236,7 +1256,7 @@ export function apply(ctx, config) {
     description: [
       'Generate videos with Xing-Video2.0-Reference (参考生视频, 算法编码 8005400063) through the Tianyi AI open platform.',
       'Reference-based generation: give reference images (up to 6), videos (up to 2), or audio (up to 2) plus a prompt describing the motion/scene; the model keeps characters and objects consistent across dimensions.',
-      'Submit an async task, poll the result, download the video, and save it under teleai-videos. Reference assets must be publicly accessible URLs or base64 data.'
+      'Submit an async task, poll the result, download the video, and save it under teleai-videos. Reference assets: publicly reachable http(s) URLs, data URIs, raw base64 strings, or local file paths (auto base64).'
     ].join(' '),
     parameters: {
       type: 'object',
@@ -1250,17 +1270,17 @@ export function apply(ctx, config) {
         referenceImageUrls: {
           type: 'array',
           items: { type: 'string' },
-          description: 'Reference image URLs (publicly reachable jpg/png), up to 6.'
+          description: 'Reference images, up to 6: http(s) URL, data URI, raw base64, or a local file path (auto converted to base64).'
         },
         referenceVideoUrls: {
           type: 'array',
           items: { type: 'string' },
-          description: 'Reference video URLs (publicly reachable mp4), up to 2.'
+          description: 'Reference videos, up to 2: http(s) URL or local file path (auto base64).'
         },
         referenceAudioUrls: {
           type: 'array',
           items: { type: 'string' },
-          description: 'Reference audio URLs (publicly reachable mp3/wav), up to 2.'
+          description: 'Reference audio, up to 2: http(s) URL or local file path (auto base64).'
         },
         resolution: {
           type: 'string',
@@ -1343,9 +1363,9 @@ export function apply(ctx, config) {
       if (images.length + videos.length + audios.length === 0) throw new Error('至少提供一个参考素材（referenceImageUrls / referenceVideoUrls / referenceAudioUrls）')
       if (images.length + videos.length + audios.length > 8) throw new Error('参考素材总数最多 8 个（图像 ≤6、视频 ≤2、音频 ≤2）')
       const media = [
-        ...images.map((url) => ({ type: 'reference_image', url })),
-        ...videos.map((url) => ({ type: 'reference_video', url })),
-        ...audios.map((url) => ({ type: 'reference_audio', url }))
+        ...(await Promise.all(images.map((u) => toMediaPayload(u)))).map((url) => ({ type: 'reference_image', url })),
+        ...(await Promise.all(videos.map((u) => toMediaPayload(u)))).map((url) => ({ type: 'reference_video', url })),
+        ...(await Promise.all(audios.map((u) => toMediaPayload(u)))).map((url) => ({ type: 'reference_audio', url }))
       ]
       const resolution = str(args.resolution, cfg.videoResolution)
       if (!VIDEO_RESOLUTIONS.includes(resolution)) throw new Error(`resolution 仅支持 ${VIDEO_RESOLUTIONS.join(' / ')}`)
@@ -1356,9 +1376,10 @@ export function apply(ctx, config) {
         duration,
         watermark: bool(args.watermark, cfg.videoWatermark),
         audio: bool(args.audio, cfg.videoAudio),
-        prompt_extend: args.promptExtend === undefined ? true : bool(args.promptExtend, true),
-        seed: args.seed === undefined ? -1 : Math.trunc(num(args.seed, -1))
+        prompt_extend: args.promptExtend === undefined ? true : bool(args.promptExtend, true)
       }
+      // seed：API 要求 ≥0，未传时省略（不要发 -1，会被拒）
+      if (args.seed !== undefined) parameters.seed = Math.trunc(num(args.seed, -1))
       if (args.ratio) parameters.ratio = str(args.ratio, cfg.videoRatio)
 
       const body = { model: VIDEO_REF_MODEL, input: { prompt, media }, parameters, return_mode: 1 }

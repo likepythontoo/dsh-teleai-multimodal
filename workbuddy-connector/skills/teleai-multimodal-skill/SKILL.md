@@ -1,7 +1,7 @@
 ---
 name: teleai-multimodal-skill
 description: 天翼AI多模态连接器 - 中国电信星辰多模态能力：OCR 文档解析、关键信息抽取、语音识别（话者分离）、语音合成（含方言）、图像与视频生成
-version: 1.4.0
+version: 1.4.1
 author: xiaohu
 ---
 

@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path'
 import { apply } from './index.js'
 
 const PROTOCOL_VERSION = '2025-06-18'
-const SERVER_INFO = { name: 'teleai-multimodal', version: '1.4.0' }
+const SERVER_INFO = { name: 'teleai-multimodal', version: '1.4.1' }
 
 const here = dirname(fileURLToPath(import.meta.url))
 const outRoot = process.env.TELEAI_OUTPUT_DIR || join(here, 'teleai-output')

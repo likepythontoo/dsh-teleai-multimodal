@@ -1,7 +1,7 @@
 # dsh-teleai-multimodal 🎁
 
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.4.0-brightgreen)](package.json)
+[![Version](https://img.shields.io/badge/version-1.4.1-brightgreen)](package.json)
 [![Tools](https://img.shields.io/badge/tools-11-bold)](#工具一览)
 [![AI Generated](https://img.shields.io/badge/100%25-AI%20Generated-yellow)](#起因-)
 
@@ -336,6 +336,7 @@ Claude Code、Cursor、WorkBuddy（企业开发者）等任何 MCP 宿主都能�
 
 | 版本 | 内容 |
 |---|---|
+| 1.4.1 | 修复：参考生视频 seed=-1 被 API 拒；参考素材支持本地路径/data URI（自动转 base64） |
 | 1.4.0 | dry-run 模式、错误分类（配置缺失/额度不足/网络超时/协议异常）、README 能力矩阵、指数退避、5 个 bug 修复 |
 | 1.3.0 | 流式/长音频识别（11 工具），协议全部实测对齐 |
 | 1.2.0 | 参考生视频、方言合成、KIE、声音复刻（+4 工具） |

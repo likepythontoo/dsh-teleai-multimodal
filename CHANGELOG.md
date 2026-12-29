@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] — 2026-12-30
+
+### Fixed
+- **参考生视频 seed 修复**：未传 seed 时不再发送 `seed: -1`（API 要求 ≥0，会报
+  `parameters.seed: Input should be greater than or equal to 0`）；现在省略该字段
+- **参考素材归一化**（`teleai_generate_video_reference` 与 `teleai_generate_video` 的
+  首尾帧）：`data:` URI 自动剥前缀、本地文件路径自动读文件转 base64（http(s) URL 原样
+  透传）。之前本地路径会被 API 当 base64 解码失败（`参考image base64 解码失败`）
+- 实测：本地角色设定图 → 参考生视频 5s/720P 完整跑通
+
 ## [1.4.0] — 2026-12-23
 
 ### Added

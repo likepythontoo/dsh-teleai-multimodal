@@ -2,3 +2,4 @@ workbuddy-connector/.smoke-output/
 workbuddy-connector/.test-output/
 workbuddy-connector/.smoke-output/**
 *.zip
+workbuddy-connector/.ref-test-output/
