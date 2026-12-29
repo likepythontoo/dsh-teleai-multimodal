@@ -119,6 +119,13 @@ async function toMediaPayload(v) {
   return s
 }
 
+/** 去掉值为 undefined 的键——DSH 要求工具返回值无损 JSON 化（undefined 键不合规）。 */
+const pickDefined = (obj) => {
+  const out = {}
+  for (const [k, v] of Object.entries(obj)) if (v !== undefined) out[k] = v
+  return out
+}
+
 /** 图像：提交异步文生图任务并轮询回查，直至成功或失败。 */
 async function callTeleaiImage(cfg, body, signal, apiKey) {
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }
@@ -749,7 +756,7 @@ export function apply(ctx, config) {
         saved.push({ path: file, url })
         if (i < images.length - 1 && exec.signal?.aborted) throw new Error('teleai 图片下载被取消')
       }
-      return { images: saved, width, height, seqId }
+      return pickDefined({ images: saved, width, height, seqId })
       } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
@@ -892,7 +899,7 @@ export function apply(ctx, config) {
       await writeFile(file, buf)
 
       const usage = result?.usage ?? {}
-      return {
+      return pickDefined({
         path: file,
         url,
         taskId,
@@ -900,7 +907,7 @@ export function apply(ctx, config) {
         width: usage.output_width,
         height: usage.output_height,
         fps: usage.fps
-      }
+      })
       } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
@@ -1393,7 +1400,7 @@ export function apply(ctx, config) {
       const file = join(dir, `dsh-ref-${taskId}.${extensionFromPath(videoPath, 'mp4')}`)
       const buf = await downloadSigned(url, exec.signal, apiKey)
       await writeFile(file, buf)
-      return { path: file, url, taskId, duration: output.duration ?? parameters.duration, width: output.width, height: output.height }
+      return pickDefined({ path: file, url, taskId, duration: output.duration ?? parameters.duration, width: output.width, height: output.height })
       } catch (err) { throw new Error(classifyError(err.message ?? String(err))) }
     }
   }
